@@ -160,6 +160,13 @@ enum OrderExtractor {
             return found
         }
 
+        // When the issues are in a table, sentences outside it (an intro or notes) are skipped, so
+        // "…with Dr. Manhattan and Moloch #2 placed inside the main series" doesn't become an issue.
+        // Short lines outside the table (a plain list) are still read.
+        let tableHasIssues = doc.rows.contains { row in
+            row.table != nil && itemRegex.firstMatch(in: row.text, range: NSRange(location: 0, length: (row.text as NSString).length)) != nil
+        }
+
         for row in doc.rows {
             let cells = row.cells
             let joined = cells.map(\.text).filter { !$0.isEmpty }.joined(separator: " ")
@@ -193,6 +200,7 @@ enum OrderExtractor {
                 startSection(clean(joined))
                 continue
             }
+            if tableHasIssues && row.table == nil && joined.split(separator: " ").count > 12 { continue }
 
             // 1. Columns from a header row, when the issue column holds a plain number.
             if let titleCol = roles["title"], titleCol < cells.count, let issueCol = roles["issue"], issueCol < cells.count,

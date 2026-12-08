@@ -46,6 +46,7 @@ if let x = run("hero.html") {
     check(labels.contains("Sidekick & Friends#2"), "en dash range")
     check(x.sections.first { $0.name == "RELEASE ORDER" }?.mostlyRepeats == true, "release order starts off")
     check(e.count == 11, "11 entries kept (got \(e.count))")
+    check(!x.candidates.contains { $0.number == "9" }, "issues mentioned in the intro paragraph are ignored")
 }
 
 if let x = run("order.xlsx") {
@@ -97,6 +98,16 @@ if let x = run("volumes.html") {
     check(labels.contains("Ultimate Spider-Man|v9|#-|volume"), "Vol. 9 (Ultimate Six) belongs to the main run")
     check(e.first?.label == "Ultimate Spider-Man Vol. 1: Power and Responsibility (#1\u{2013}7)", "volume label")
     check(labels.contains("Ultimate Marvel Team-Up|v-|#1|spinoff"), "single issues still work alongside volumes")
+}
+
+if let x = run("watchmen.csv") {
+    let e = ReadingOrderBuilder.entries(x, colors: ReadingOrderBuilder.defaultColors(x),
+                                        sections: ReadingOrderBuilder.defaultSections(x), libraryKeys: [],
+                                        hostName: "Watchmen")
+    let labels = e.map { "\($0.series)#\($0.number ?? "-")" }
+    check(e.count == 49, "all 49 rows of the Watchmen CSV (got \(e.count))")
+    check(labels.first == "Before Watchmen: Minutemen#1" && e.first?.year == 2012, "series, issue and year columns")
+    check(labels.last == "Watchmen#12", "ends with Watchmen #12")
 }
 
 // Links become download links.

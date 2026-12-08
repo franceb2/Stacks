@@ -30,6 +30,7 @@ release = "".join(f'<tr><td><p><span>{t} #{n}</span></p></td></tr>' for t in ("H
 html = f"""<html><head><title>Hero Reading Order</title><style>.c9{{color:#ffffff}} .c1{{padding:2pt}}
 .c4{{background-color:#990000}}</style></head><body>
 <p class="c2"><span>HERO READING ORDER</span></p>
+<p><span>Most prequels come before Hero #1, with Sidekick and Villain #9 placed inside the main series.</span></p>
 <p><span>Black = Main Series, Essential</span></p><p><span>Gray = Non-essential</span></p>
 <table><tr><td style="background-color:#ff0000"><p><span>TITLE / ARC</span></p></td><td><p><span>ISSUE</span></p></td><td><p><span>NOTES</span></p></td></tr>
 {cells}
@@ -102,5 +103,9 @@ open(f"{out}/volumes.html", "w").write(f"""<html><head><title>USM Volumes</title
 <p><span>ULTIMATE SPIDER-MAN READING ORDER</span></p>
 <table><tr><td><p><span>TITLE / ARC</span></p></td><td><p><span>ISSUE</span></p></td><td><p><span>NOTES</span></p></td></tr>
 {vcells}</table></body></html>""")
+
+# A real CSV export (Order, Series, Issue, Type, Year, Read, Link columns).
+import shutil
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "watchmen.csv"), f"{out}/watchmen.csv")
 
 print("fixtures written")
