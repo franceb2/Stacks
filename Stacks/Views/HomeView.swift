@@ -7,6 +7,13 @@ struct HomeView: View {
 
     @EnvironmentObject private var downloads: Downloads
     @State private var onDeck: [Series] = []
+    @ObservedObject private var favorites = Favorites.shared
+
+    private var yourSeries: [Series] {
+        let started = Array(onDeck.dropFirst())
+        let ids = Set(onDeck.map(\.id))
+        return started + favorites.series.filter { !ids.contains($0.id) }
+    }
     @State private var updated: [GroupedSeries] = []
     @State private var offline = false
     @ObservedObject private var connection = ConnectionStatus.shared
@@ -28,12 +35,11 @@ struct HomeView: View {
                     heroCard(hero)
                 }
 
-                FavoritesRow(client: client)
-
-                // The first On Deck series is already the Continue reading card above.
-                if onDeck.count > 1 {
-                    carousel("On Deck") {
-                        ForEach(onDeck.dropFirst()) { series in
+                // Your series: everything you've started (newest first), then starred series you haven't started.
+                // The first started one is already the Continue reading card above.
+                if !yourSeries.isEmpty {
+                    carousel("Your series") {
+                        ForEach(yourSeries) { series in
                             NavigationLink(value: SeriesRoute(id: series.id, name: series.name)) {
                                 SeriesCard(series: series, client: client).frame(width: 118)
                             }
@@ -41,6 +47,13 @@ struct HomeView: View {
                             .zoomSource("series-\(series.id)")
                         }
                     }
+                } else if loaded && favorites.loaded && onDeck.count <= 1 {
+                    HStack(spacing: 10) {
+                        Image(systemName: "star").foregroundStyle(Theme.primary)
+                        Text("Star a series to line it up here. Series you've started show up on their own.")
+                            .font(.footnote).foregroundStyle(Theme.muted)
+                    }
+                    .padding(.horizontal, 16)
                 }
 
                 if !updated.isEmpty {
@@ -168,6 +181,7 @@ struct HomeView: View {
         } else {
             heroChapter = nil
         }
+        await favorites.refresh(client: client)
         loaded = true
         if !offline { await downloads.flush(client: client) }
     }

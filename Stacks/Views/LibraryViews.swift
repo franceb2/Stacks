@@ -37,6 +37,7 @@ struct LibrariesView: View {
                         .listRowBackground(Theme.card)
                 }
             }
+            PublishersSection(client: client)
         }
         .kavitaBackground()
         .navigationTitle("Library")

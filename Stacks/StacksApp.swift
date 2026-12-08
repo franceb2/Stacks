@@ -103,6 +103,7 @@ extension View {
     func stacksDestinations(client: KavitaClient) -> some View {
         self
             .navigationDestination(for: LibraryRoute.self) { SeriesGridView(route: $0, client: client) }
+            .navigationDestination(for: PublisherRoute.self) { PublisherSeriesView(route: $0, client: client) }
             .navigationDestination(for: SeriesRoute.self) { route in
                 SeriesDetailView(route: route, client: client).zoomDestination("series-\(route.id)")
             }
