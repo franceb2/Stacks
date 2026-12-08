@@ -23,7 +23,7 @@ struct ImportedDocument {
 }
 
 enum ImportError: LocalizedError {
-    case signIn, notFound, empty, unreadable(String), http(Int)
+    case signIn, notFound, empty, unreadable(String), http(Int), iWork(String)
 
     var errorDescription: String? {
         switch self {
@@ -35,6 +35,10 @@ enum ImportError: LocalizedError {
             return "No issues were found. Entries need a title and an issue number, like \"Spawn #1\", or columns for title and issue."
         case .unreadable(let kind):
             return "Couldn't read this \(kind). Try saving it as .xlsx, .csv or .docx, or paste the text instead."
+        case .iWork(let ext):
+            let app = ext == "pages" ? "Pages" : ext == "key" ? "Keynote" : "Numbers"
+            let format = ext == "pages" ? "Word" : "CSV"
+            return "That's a \(app) file, which Stacks can't read. In \(app), tap ⋯ → Export → \(format), save it to Files, then pick that file. Or copy the table and use Paste."
         case .http(let code):
             return "The link answered with an error (\(code)). Make sure it's shared publicly."
         }
@@ -213,7 +217,20 @@ enum ReadingOrderImporter {
     static func load(file url: URL) throws -> ImportedDocument {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let ext = url.pathExtension.lowercased()
+        if ["numbers", "pages", "key"].contains(ext) { throw ImportError.iWork(ext) }
+        var isFolder: ObjCBool = false
+        if FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder), isFolder.boolValue {
+            throw ImportError.iWork(ext)
+        }
+        if ["jpg", "jpeg", "png", "heic", "gif", "mp4", "mov", "zip", "cbz", "cbr", "epub"].contains(ext) {
+            throw ImportError.unreadable(".\(ext) file")
+        }
         let data = try Data(contentsOf: url)
+        if data.count > 4, data[0] == 0x50, data[1] == 0x4B, let zip = ZipReader(data: data),
+           zip.names.contains(where: { $0.hasPrefix("Index/") && $0.hasSuffix(".iwa") }) {
+            throw ImportError.iWork("numbers")   // a Numbers or Pages file saved as one file
+        }
         return try parse(data: data, filename: url.lastPathComponent)
     }
 

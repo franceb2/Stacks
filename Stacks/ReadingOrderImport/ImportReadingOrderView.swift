@@ -49,13 +49,9 @@ struct ImportReadingOrderView: View {
     @State private var title = ""
     @State private var showUnmatched = false
 
-    private static let fileTypes: [UTType] = {
-        let list: [UTType?] = [.commaSeparatedText, .tabSeparatedText, .plainText, .html, .spreadsheet, .text,
-                               UTType("org.openxmlformats.spreadsheetml.sheet"),
-                               UTType("org.openxmlformats.wordprocessingml.document"),
-                               UTType(filenameExtension: "xlsx"), UTType(filenameExtension: "docx"), .data]
-        return list.compactMap { $0 }
-    }()
+    /// Every file can be picked; anything Stacks can't read gets a message saying what to do instead
+    /// (graying files out, like a Numbers spreadsheet, just looked broken).
+    private static let fileTypes: [UTType] = [.item]
 
     private var entries: [ReadingOrder.Entry] {
         guard let extracted else { return [] }

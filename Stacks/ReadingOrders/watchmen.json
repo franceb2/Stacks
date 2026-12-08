@@ -1,0 +1,366 @@
+{
+ "id": "watchmen",
+ "title": "Watchmen reading order",
+ "credit": "Order from comicbookreadingorders.com, arranged for France",
+ "note": "Watchmen (1986) with all 37 Before Watchmen prequel issues (2012) in reading order. The prequels are optional.",
+ "hosts": [
+  "Watchmen"
+ ],
+ "entries": [
+  {
+   "series": "Before Watchmen: Minutemen",
+   "label": "Before Watchmen: Minutemen #1",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Minutemen",
+   "label": "Before Watchmen: Minutemen #2",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "2"
+  },
+  {
+   "series": "Before Watchmen: Minutemen",
+   "label": "Before Watchmen: Minutemen #3",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "3"
+  },
+  {
+   "series": "Before Watchmen: Minutemen",
+   "label": "Before Watchmen: Minutemen #4",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "4"
+  },
+  {
+   "series": "Before Watchmen: Dollar Bill",
+   "label": "Before Watchmen: Dollar Bill #1",
+   "kind": "oneshot",
+   "section": "prequels",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Minutemen",
+   "label": "Before Watchmen: Minutemen #5",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "5"
+  },
+  {
+   "series": "Before Watchmen: Minutemen",
+   "label": "Before Watchmen: Minutemen #6",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "6"
+  },
+  {
+   "series": "Before Watchmen: Ozymandias",
+   "label": "Before Watchmen: Ozymandias #1",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Ozymandias",
+   "label": "Before Watchmen: Ozymandias #2",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "2"
+  },
+  {
+   "series": "Before Watchmen: Ozymandias",
+   "label": "Before Watchmen: Ozymandias #3",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "3"
+  },
+  {
+   "series": "Before Watchmen: Comedian",
+   "label": "Before Watchmen: Comedian #1",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Comedian",
+   "label": "Before Watchmen: Comedian #2",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "2"
+  },
+  {
+   "series": "Before Watchmen: Comedian",
+   "label": "Before Watchmen: Comedian #3",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "3"
+  },
+  {
+   "series": "Before Watchmen: Ozymandias",
+   "label": "Before Watchmen: Ozymandias #4",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "4"
+  },
+  {
+   "series": "Before Watchmen: Silk Spectre",
+   "label": "Before Watchmen: Silk Spectre #1",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Silk Spectre",
+   "label": "Before Watchmen: Silk Spectre #2",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "2"
+  },
+  {
+   "series": "Before Watchmen: Silk Spectre",
+   "label": "Before Watchmen: Silk Spectre #3",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "3"
+  },
+  {
+   "series": "Before Watchmen: Silk Spectre",
+   "label": "Before Watchmen: Silk Spectre #4",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "4"
+  },
+  {
+   "series": "Before Watchmen: Nite Owl",
+   "label": "Before Watchmen: Nite Owl #1",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Nite Owl",
+   "label": "Before Watchmen: Nite Owl #2",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "2"
+  },
+  {
+   "series": "Before Watchmen: Nite Owl",
+   "label": "Before Watchmen: Nite Owl #3",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "3"
+  },
+  {
+   "series": "Before Watchmen: Nite Owl",
+   "label": "Before Watchmen: Nite Owl #4",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "4"
+  },
+  {
+   "series": "Before Watchmen: Comedian",
+   "label": "Before Watchmen: Comedian #4",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "4"
+  },
+  {
+   "series": "Before Watchmen: Comedian",
+   "label": "Before Watchmen: Comedian #5",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "5"
+  },
+  {
+   "series": "Before Watchmen: Comedian",
+   "label": "Before Watchmen: Comedian #6",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "6"
+  },
+  {
+   "series": "Before Watchmen: Ozymandias",
+   "label": "Before Watchmen: Ozymandias #5",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "5"
+  },
+  {
+   "series": "Before Watchmen: Rorschach",
+   "label": "Before Watchmen: Rorschach #1",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Rorschach",
+   "label": "Before Watchmen: Rorschach #2",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "2"
+  },
+  {
+   "series": "Before Watchmen: Rorschach",
+   "label": "Before Watchmen: Rorschach #3",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "3"
+  },
+  {
+   "series": "Before Watchmen: Rorschach",
+   "label": "Before Watchmen: Rorschach #4",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "4"
+  },
+  {
+   "series": "Before Watchmen: Moloch",
+   "label": "Before Watchmen: Moloch #1",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Ozymandias",
+   "label": "Before Watchmen: Ozymandias #6",
+   "kind": "spinoff",
+   "section": "prequels",
+   "number": "6"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #1, At Midnight, All the Agents...",
+   "kind": "main",
+   "section": "main",
+   "number": "1"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #2, Absent Friends",
+   "kind": "main",
+   "section": "main",
+   "number": "2"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #3, The Judge of All the Earth",
+   "kind": "main",
+   "section": "main",
+   "number": "3"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #4, Watchmaker",
+   "kind": "main",
+   "section": "main",
+   "number": "4"
+  },
+  {
+   "series": "Before Watchmen: Dr. Manhattan",
+   "label": "Before Watchmen: Dr. Manhattan #1",
+   "kind": "spinoff",
+   "section": "main",
+   "number": "1"
+  },
+  {
+   "series": "Before Watchmen: Dr. Manhattan",
+   "label": "Before Watchmen: Dr. Manhattan #2",
+   "kind": "spinoff",
+   "section": "main",
+   "number": "2"
+  },
+  {
+   "series": "Before Watchmen: Dr. Manhattan",
+   "label": "Before Watchmen: Dr. Manhattan #3",
+   "kind": "spinoff",
+   "section": "main",
+   "number": "3"
+  },
+  {
+   "series": "Before Watchmen: Dr. Manhattan",
+   "label": "Before Watchmen: Dr. Manhattan #4",
+   "kind": "spinoff",
+   "section": "main",
+   "number": "4"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #5, Fearful Symmetry",
+   "kind": "main",
+   "section": "main",
+   "number": "5"
+  },
+  {
+   "series": "Before Watchmen: Moloch",
+   "label": "Before Watchmen: Moloch #2",
+   "kind": "spinoff",
+   "section": "main",
+   "number": "2"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #6, The Abyss Gazes Also",
+   "kind": "main",
+   "section": "main",
+   "number": "6"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #7, A Brother to Dragons",
+   "kind": "main",
+   "section": "main",
+   "number": "7"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #8, Old Ghosts",
+   "kind": "main",
+   "section": "main",
+   "number": "8"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #9, The Darkness of Mere Being",
+   "kind": "main",
+   "section": "main",
+   "number": "9"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #10, Two Riders Were Approaching...",
+   "kind": "main",
+   "section": "main",
+   "number": "10"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #11, Look on My Works, Ye Mighty...",
+   "kind": "main",
+   "section": "main",
+   "number": "11"
+  },
+  {
+   "series": "Watchmen",
+   "label": "Watchmen #12, A Stronger Loving World",
+   "kind": "main",
+   "section": "main",
+   "number": "12"
+  }
+ ],
+ "years": {
+  "Watchmen": 1986,
+  "Before Watchmen: Minutemen": 2012,
+  "Before Watchmen: Dollar Bill": 2012,
+  "Before Watchmen: Ozymandias": 2012,
+  "Before Watchmen: Comedian": 2012,
+  "Before Watchmen: Silk Spectre": 2012,
+  "Before Watchmen: Nite Owl": 2012,
+  "Before Watchmen: Rorschach": 2012,
+  "Before Watchmen: Moloch": 2012,
+  "Before Watchmen: Dr. Manhattan": 2012
+ }
+}
