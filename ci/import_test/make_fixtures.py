@@ -95,6 +95,7 @@ vol_rows = [
     ("Ultimate Marvel Team-Up", "Ultimate Marvel Team-Up #1", "(Optional)", "#cc0000"),
     ("Vol. 9: Ultimate Six", "Ultimate Six #1\u20137", "(Note: the essential tie-in)", "#000000"),
     ("Vol. 15: Silver Sable", "Ultimate Spider-Man #86\u201390 + Annual #1", "", "#000000"),
+    ("Vol. 4: Head of the Class", "Invincible #14", "", "#000000"),
 ]
 vcells = "".join(f'<tr><td style="background-color:{bg}"><p><span>{a}</span></p></td>'
                  f'<td style="background-color:{bg}"><p><span>{b}</span></p></td><td><p><span>{c}</span></p></td></tr>'

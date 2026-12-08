@@ -225,7 +225,10 @@ enum OrderExtractor {
             //     One entry for the whole volume, matched to that volume in your library.
             if let volCell = cells.first(where: { volumeTitle($0.text) != nil }), let vol = volumeTitle(volCell.text),
                let issueCell = cells.first(where: { $0.text != volCell.text && firstItem(in: $0.text) != nil }),
-               let item = firstItem(in: issueCell.text) {
+               let item = firstItem(in: issueCell.text),
+               // Only when the row covers several issues ("#1–7"). "Vol. 1: Family Matters | Invincible #1" is
+               // just issue #1 with its trade's name as a label.
+               item.issues.range(of: #"\d\s*[-–—]\s*#?\d|\+|,\s*#?\d"#, options: .regularExpression) != nil {
                 let before = candidates.count
                 add(series: item.series, number: nil, rest: "", color: issueCell.color ?? volCell.color, volumeHint: vol.number)
                 if candidates.count > before {
