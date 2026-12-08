@@ -126,6 +126,7 @@ struct SeriesGridView: View {
                     .buttonStyle(PressableStyle())
                     .zoomSource("series-\(series.id)")
                     .contextMenu {
+                        FavoriteMenuButton(seriesId: series.id, client: client)
                         Button("Mark as read", systemImage: "checkmark.circle") { mark(series, read: true) }
                         Button("Mark as unread", systemImage: "circle") { mark(series, read: false) }
                         Button("Add to reading list…", systemImage: "text.badge.plus") {

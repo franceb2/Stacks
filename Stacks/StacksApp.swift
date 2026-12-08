@@ -90,6 +90,8 @@ struct LibraryRoute: Hashable {
 struct SeriesRoute: Hashable {
     let id: Int
     let name: String
+    /// Open straight on the Reading order tab (from the Lists tab).
+    var openOrder = false
 }
 
 struct VolumeRoute: Hashable {
@@ -139,12 +141,12 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            NavigationStack(path: $listsPath) {
-                ReadingListsView(client: client)
+            NavigationStack(path: $homePath) {
+                HomeView(client: client, openDownloads: { tab = .downloads })
                     .stacksDestinations(client: client)
             }
-            .tabItem { Label("Lists", systemImage: "list.bullet.rectangle.fill") }
-            .tag(AppTab.lists)
+            .tabItem { Label("Home", systemImage: "house.fill") }
+            .tag(AppTab.home)
 
             NavigationStack(path: $libraryPath) {
                 LibrariesView(client: client)
@@ -153,12 +155,12 @@ struct RootView: View {
             .tabItem { Label("Library", systemImage: "books.vertical.fill") }
             .tag(AppTab.library)
 
-            NavigationStack(path: $homePath) {
-                HomeView(client: client, openDownloads: { tab = .downloads })
+            NavigationStack(path: $listsPath) {
+                ReadingListsView(client: client)
                     .stacksDestinations(client: client)
             }
-            .tabItem { Label("Home", systemImage: "house.fill") }
-            .tag(AppTab.home)
+            .tabItem { Label("Lists", systemImage: "list.bullet.rectangle.fill") }
+            .tag(AppTab.lists)
 
             NavigationStack {
                 DownloadsView(client: client)

@@ -12,7 +12,31 @@ final class Favorites: ObservableObject {
     @Published private(set) var collection: KavitaCollection?
     @Published private(set) var loaded = false
 
+    /// The order you dragged them into (saved on this phone), or nil for automatic.
+    @Published private(set) var manualOrder: [Int]? = UserDefaults.standard.array(forKey: "favoritesOrder") as? [Int]
+
     func contains(_ seriesId: Int) -> Bool { ids.contains(seriesId) }
+
+    /// Your order if you set one (new favorites go at the end), else the ones you're partway through
+    /// first (most recent first, from On Deck), then the rest.
+    func ordered(onDeck: [Series]) -> [Series] {
+        if let manualOrder {
+            let rank = Dictionary(manualOrder.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+            return series.enumerated().sorted { a, b in
+                (rank[a.element.id] ?? Int.max, a.offset) < (rank[b.element.id] ?? Int.max, b.offset)
+            }.map(\.element)
+        }
+        let deck = Dictionary(onDeck.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return series.enumerated().sorted { a, b in
+            (deck[a.element.id] ?? Int.max, a.offset) < (deck[b.element.id] ?? Int.max, b.offset)
+        }.map(\.element)
+    }
+
+    func setOrder(_ ids: [Int]?) {
+        manualOrder = ids
+        if let ids { UserDefaults.standard.set(ids, forKey: "favoritesOrder") }
+        else { UserDefaults.standard.removeObject(forKey: "favoritesOrder") }
+    }
 
     func refresh(client: KavitaClient) async {
         guard let all = try? await client.collections() else { return }
@@ -47,5 +71,68 @@ final class Favorites: ObservableObject {
             try await client.addToCollection(seriesId: seriesId, collectionId: collection?.id ?? 0, title: Self.title)
         }
         await refresh(client: client)
+    }
+}
+
+/// "Add to Favorites" / "Remove from Favorites" for a long-press menu.
+struct FavoriteMenuButton: View {
+    let seriesId: Int
+    let client: KavitaClient
+    @ObservedObject private var favorites = Favorites.shared
+
+    var body: some View {
+        let on = favorites.contains(seriesId)
+        Button(on ? "Remove from Favorites" : "Add to Favorites", systemImage: on ? "star.slash" : "star") {
+            Task { try? await favorites.toggle(seriesId: seriesId, client: client) }
+        }
+    }
+}
+
+/// Drag your favorites into the order you want on Home.
+struct ReorderFavoritesSheet: View {
+    let onDeck: [Series]
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var favorites = Favorites.shared
+    @State private var items: [Series] = []
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(items) { s in
+                        Text(s.name).foregroundStyle(Theme.text).listRowBackground(Theme.card)
+                    }
+                    .onMove { items.move(fromOffsets: $0, toOffset: $1) }
+                } footer: {
+                    Text("Drag to set the order on Home. New favorites go at the end.")
+                }
+                if favorites.manualOrder != nil {
+                    Section {
+                        Button("Go back to automatic order") {
+                            favorites.setOrder(nil)
+                            dismiss()
+                        }
+                    } footer: {
+                        Text("Automatic puts the series you're partway through first.")
+                    }
+                    .listRowBackground(Theme.card)
+                }
+            }
+            .environment(\.editMode, .constant(.active))
+            .scrollContentBackground(.hidden)
+            .kavitaBackground()
+            .navigationTitle("Order Favorites")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        favorites.setOrder(items.map(\.id))
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear { items = favorites.ordered(onDeck: onDeck) }
+        }
     }
 }

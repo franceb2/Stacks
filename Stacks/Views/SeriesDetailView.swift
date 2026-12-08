@@ -43,7 +43,6 @@ struct SeriesDetailView: View {
     @AppStorage("hideReadIssues") private var hideRead = false
     @ObservedObject private var orderStore = ReadingOrderStore.shared
     @State private var showBookmarks = false
-    @State private var showCollections = false
     @State private var showImportOrder = false
     @State private var manga: Bool?
     @ObservedObject private var favorites = Favorites.shared
@@ -85,7 +84,10 @@ struct SeriesDetailView: View {
                 if !selecting { seriesMenu }
             }
         }
-        .task { await load() }
+        .task {
+            if route.openOrder { tab = .order }
+            await load()
+        }
         .refreshable {
             await load()
             NotificationCenter.default.post(name: .readingProgressChanged, object: nil)   // re-matches reading orders
@@ -114,9 +116,6 @@ struct SeriesDetailView: View {
                 showBookmarks = false
                 reader = ReaderLaunch(chapterId: bookmark.chapterId, page: bookmark.page)
             }
-        }
-        .sheet(isPresented: $showCollections) {
-            AddToCollectionSheet(client: client, seriesId: route.id, title: series?.name ?? route.name)
         }
         .sheet(isPresented: $showImportOrder) {
             ImportReadingOrderView(client: client, seriesName: seriesName) { order in
@@ -200,12 +199,12 @@ struct SeriesDetailView: View {
             .buttonStyle(SecondaryButtonStyle())
             .accessibilityLabel(favorites.contains(route.id) ? "Remove from Favorites" : "Add to Favorites")
             Button {
-                listTarget = ListSheetTarget(target: .series(route.id), title: series?.name ?? route.name)
+                showImportOrder = true
             } label: {
-                Image(systemName: "text.badge.plus").frame(width: 22)
+                Image(systemName: "list.number").frame(width: 22)
             }
             .buttonStyle(SecondaryButtonStyle())
-            .accessibilityLabel("Add to reading list")
+            .accessibilityLabel("Add reading order")
         }
         .padding(.horizontal, 16)
     }
@@ -451,7 +450,6 @@ struct SeriesDetailView: View {
             Button("Add to reading list…", systemImage: "text.badge.plus") {
                 listTarget = ListSheetTarget(target: .series(route.id), title: series?.name ?? route.name)
             }
-            Button("Add to collection…", systemImage: "square.stack.3d.up") { showCollections = true }
             Button("Bookmarks", systemImage: "bookmark") { showBookmarks = true }
             Button("Add reading order…", systemImage: "list.number") { showImportOrder = true }
             Divider()

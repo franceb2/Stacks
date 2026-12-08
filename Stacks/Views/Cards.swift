@@ -179,10 +179,18 @@ struct CardGrid<Content: View>: View {
 struct SeriesCard: View {
     let series: Series
     let client: KavitaClient
+    /// Show how far along you are ("42% read") instead of the library name.
+    var showProgress = false
+
+    private var progressText: String {
+        if series.isRead { return "Finished" }
+        if series.isUnread { return "Not started" }
+        return "\(max(1, Int((series.progress * 100).rounded(.down))))% read"
+    }
 
     var body: some View {
         KavitaCard(title: series.name,
-                   subtitle: series.libraryName,
+                   subtitle: showProgress ? progressText : series.libraryName,
                    coverURL: client.seriesCoverURL(series.id),
                    progress: series.progress,
                    unread: series.isUnread)

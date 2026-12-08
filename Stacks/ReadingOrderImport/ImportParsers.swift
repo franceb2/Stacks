@@ -237,7 +237,10 @@ enum ReadingOrderImporter {
     /// Works out what kind of file this is from its contents (and name), then reads it.
     static func parse(data: Data, filename: String) throws -> ImportedDocument {
         let ext = (filename as NSString).pathExtension.lowercased()
+        // "The_Boys_Reading_Order.csv" becomes "The Boys Reading Order".
         let baseName = (filename as NSString).deletingPathExtension
+            .replacingOccurrences(of: "_", with: " ")
+            .trimmingCharacters(in: .whitespaces)
         let title = baseName.isEmpty || baseName == "uc" || baseName == "export" ? nil : baseName
 
         if data.count > 4, data[0] == 0x50, data[1] == 0x4B {

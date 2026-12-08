@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ReadingListRoute: Hashable { let list: ReadingList }
 
-/// Lists tab: bookmarks, stats and your Kavita reading lists.
+/// Lists tab: bookmarks, stats, your reading orders, then your Kavita reading lists.
 struct ReadingListsView: View {
     let client: KavitaClient
 
@@ -13,6 +13,9 @@ struct ReadingListsView: View {
     @State private var creating = false
     @State private var newTitle = ""
     @State private var created = 0
+    @ObservedObject private var orderStore = ReadingOrderStore.shared
+    /// The series page each reading order lives on.
+    @State private var orderHosts: [String: Series] = [:]
 
     var body: some View {
         ScrollView {
@@ -25,7 +28,15 @@ struct ReadingListsView: View {
                 }
                 .padding(.horizontal, 16)
 
-                SectionHeader("Reading lists") {
+                if !orderStore.orders.isEmpty {
+                    SectionHeader("Reading orders")
+                    VStack(spacing: 10) {
+                        ForEach(orderStore.orders) { order in orderRow(order) }
+                    }
+                    .padding(.horizontal, 16)
+                }
+
+                SectionHeader("Kavita reading lists") {
                     Button { creating = true } label: { Label("New", systemImage: "plus") }
                         .font(.subheadline.weight(.semibold))
                 }
@@ -54,10 +65,11 @@ struct ReadingListsView: View {
                     }
                 }
 
-                if !collections.isEmpty {
+                // Favorites lives on Home, so only your other collections show here.
+                if !otherCollections.isEmpty {
                     SectionHeader("Collections")
                     CardGrid {
-                        ForEach(collections) { c in
+                        ForEach(otherCollections) { c in
                             NavigationLink(value: CollectionRoute(collection: c)) {
                                 KavitaCard(title: c.title,
                                            subtitle: "\(c.itemCount) series",
@@ -81,6 +93,65 @@ struct ReadingListsView: View {
             Button("Cancel", role: .cancel) { newTitle = "" }
         }
         .sensoryFeedback(.success, trigger: created)
+        .task { await loadOrders() }
+    }
+
+    private var otherCollections: [KavitaCollection] {
+        collections.filter { $0.title.caseInsensitiveCompare(Favorites.title) != .orderedSame }
+    }
+
+    @ViewBuilder
+    private func orderRow(_ order: ReadingOrder) -> some View {
+        let host = orderHosts[order.id]
+        let entries = orderStore.resolved[order.id]
+        let read = entries.map { list in
+            list.filter { $0.inLibrary ? $0.isRead : orderStore.isMarkedRead(order, $0) }.count
+        }
+        let total = entries?.count ?? order.entries.count
+        let content = HStack(spacing: 14) {
+            Group {
+                if let host {
+                    CoverImage(url: client.seriesCoverURL(host.id))
+                } else {
+                    Image(systemName: "list.number").font(.title3).foregroundStyle(Theme.onPrimary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.primary)
+                }
+            }
+            .frame(width: 44, height: 64)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            VStack(alignment: .leading, spacing: 5) {
+                Text(order.title).font(.headline).foregroundStyle(Theme.text).lineLimit(2)
+                Text(read.map { "\($0) of \(total) read" } ?? "\(total) issues")
+                    .font(.caption).foregroundStyle(Theme.muted)
+                if let read, total > 0 {
+                    ProgressView(value: Double(read), total: Double(total)).tint(Theme.primary)
+                }
+            }
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
+        }
+        .padding(12)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+
+        if let host {
+            NavigationLink(value: SeriesRoute(id: host.id, name: host.name, openOrder: true)) { content }
+                .buttonStyle(PressableStyle())
+                .simultaneousGesture(TapGesture().onEnded { ReadingOrderSection.show(order.id, on: host.name) })
+        } else {
+            content.opacity(0.6)
+        }
+    }
+
+    /// Finds each order's series page, then works out how far along you are in each.
+    private func loadOrders() async {
+        let index = await orderStore.libraryIndex(client: client)
+        var hosts: [String: Series] = [:]
+        for order in orderStore.orders {
+            let names = order.hosts + order.entries.prefix(1).map(\.series)
+            if let s = names.lazy.compactMap({ index[TitleKey.make($0)]?.first }).first { hosts[order.id] = s }
+        }
+        orderHosts = hosts
+        for order in orderStore.orders { await orderStore.resolve(order, client: client) }
     }
 
     private func shortcutRow<Route: Hashable>(_ route: Route, icon: String, title: String,

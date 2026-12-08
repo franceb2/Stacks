@@ -9,18 +9,8 @@ struct HomeView: View {
     @State private var onDeck: [Series] = []
     @ObservedObject private var favorites = Favorites.shared
 
-    /// Your starred series. Ones you're partway through come first, most recent first.
-    private var favoriteSeries: [Series] {
-        let order = Dictionary(uniqueKeysWithValues: onDeck.enumerated().map { ($1.id, $0) })
-        return favorites.series.enumerated().sorted { a, b in
-            switch (order[a.element.id], order[b.element.id]) {
-            case let (x?, y?): return x < y
-            case (_?, nil): return true
-            case (nil, _?): return false
-            default: return a.offset < b.offset
-            }
-        }.map(\.element)
-    }
+    private var favoriteSeries: [Series] { favorites.ordered(onDeck: onDeck) }
+    @State private var reordering = false
     @State private var updated: [GroupedSeries] = []
     @State private var offline = false
     @ObservedObject private var connection = ConnectionStatus.shared
@@ -46,10 +36,16 @@ struct HomeView: View {
                     carousel("Favorites") {
                         ForEach(favoriteSeries) { series in
                             NavigationLink(value: SeriesRoute(id: series.id, name: series.name)) {
-                                SeriesCard(series: series, client: client).frame(width: 118)
+                                SeriesCard(series: series, client: client, showProgress: true).frame(width: 118)
                             }
                             .buttonStyle(PressableStyle())
                             .zoomSource("series-\(series.id)")
+                            .contextMenu {
+                                FavoriteMenuButton(seriesId: series.id, client: client)
+                                if favoriteSeries.count > 1 {
+                                    Button("Reorder Favorites…", systemImage: "arrow.up.arrow.down") { reordering = true }
+                                }
+                            }
                         }
                     }
                 } else if loaded && favorites.loaded {
@@ -100,6 +96,7 @@ struct HomeView: View {
             }
         }
         .refreshable { await load() }
+        .sheet(isPresented: $reordering) { ReorderFavoritesSheet(onDeck: onDeck) }
         .task { if !loaded { await load() } }
         .fullScreenCover(item: $reader, onDismiss: {
             Task { await load() }

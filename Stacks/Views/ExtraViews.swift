@@ -135,6 +135,7 @@ struct CollectionView: View {
                     }
                     .buttonStyle(PressableStyle())
                     .zoomSource("series-\(s.id)")
+                    .contextMenu { FavoriteMenuButton(seriesId: s.id, client: client) }
                 }
             }
             .padding(.vertical, 16)
@@ -161,78 +162,6 @@ struct CollectionView: View {
     }
 }
 
-struct AddToCollectionSheet: View {
-    let client: KavitaClient
-    let seriesId: Int
-    let title: String
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var collections: [KavitaCollection] = []
-    @State private var newTitle = ""
-    @State private var busy = false
-    @State private var error: String?
-    @State private var added = 0
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    HStack {
-                        TextField("New collection name", text: $newTitle)
-                        Button("Create") { Task { await add(id: 0, title: newTitle) } }
-                            .disabled(newTitle.trimmingCharacters(in: .whitespaces).isEmpty || busy)
-                    }
-                    .listRowBackground(Theme.card)
-                }
-                Section("Your collections") {
-                    ForEach(collections) { c in
-                        Button { Task { await add(id: c.id, title: c.title) } } label: {
-                            HStack {
-                                Text(c.title).foregroundStyle(Theme.text)
-                                Spacer()
-                                Text("\(c.itemCount)").foregroundStyle(Theme.muted)
-                            }
-                        }
-                        .disabled(busy)
-                        .listRowBackground(Theme.card)
-                    }
-                }
-                if let error { Text(error).foregroundStyle(Theme.danger).listRowBackground(Color.clear) }
-            }
-            .kavitaBackground()
-            .navigationTitle("Add \(title)")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
-            .task { collections = (try? await client.collections()) ?? [] }
-            .sensoryFeedback(.success, trigger: added)
-        }
-        .presentationDetents([.medium, .large])
-        .preferredColorScheme(.dark)
-    }
-
-    private func add(id: Int, title: String) async {
-        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            try await client.addToCollection(seriesId: seriesId, collectionId: id, title: name)
-            added += 1
-            NotificationCenter.default.post(name: .readingListsChanged, object: nil)
-            try? await Task.sleep(nanoseconds: 250_000_000)
-            dismiss()
-        } catch {
-            if case KavitaError.http(let code, _) = error, code == 401 || code == 403 {
-                self.error = "Only Kavita admins can change collections."
-            } else {
-                self.error = "Couldn't add it: \(error.localizedDescription)"
-            }
-        }
-    }
-}
-
-// MARK: - Search everything
-
 struct SearchView: View {
     let client: KavitaClient
     @State private var text = ""
@@ -258,6 +187,7 @@ struct SearchView: View {
                                 }
                             }
                             .listRowBackground(Theme.card)
+                            .contextMenu { FavoriteMenuButton(seriesId: s.seriesId, client: client) }
                         }
                     }
                 }
@@ -352,6 +282,7 @@ struct PersonView: View {
                             SeriesCard(series: s, client: client)
                         }
                         .buttonStyle(PressableStyle())
+                        .contextMenu { FavoriteMenuButton(seriesId: s.id, client: client) }
                     }
                 }
                 if loaded && series.isEmpty {

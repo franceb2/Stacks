@@ -185,6 +185,7 @@ struct PublisherSeriesView: View {
                     .buttonStyle(PressableStyle())
                     .zoomSource("series-\(s.id)")
                     .contextMenu {
+                        FavoriteMenuButton(seriesId: s.id, client: client)
                         Button("Set publisher…", systemImage: "building.columns") { editing = s }
                     }
                 }

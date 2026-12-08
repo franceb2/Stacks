@@ -462,6 +462,8 @@ struct ReadingOrderSection: View {
     @State private var refreshError: String?
     @State private var fixing: ResolvedEntry?
     @State private var showMissing = false
+    @State private var renaming = false
+    @State private var newName = ""
 
     let seriesKey: String
 
@@ -545,6 +547,18 @@ struct ReadingOrderSection: View {
         .sheet(isPresented: $showMissing) {
             MissingIssuesSheet(order: order, missing: missing)
         }
+        .alert("Rename reading order", isPresented: $renaming) {
+            TextField("Name", text: $newName)
+            Button("Save") {
+                let name = newName.trimmingCharacters(in: .whitespaces)
+                guard !name.isEmpty else { return }
+                var renamed = order
+                renamed.title = name
+                try? store.save(renamed)
+                Task { await store.resolve(renamed, client: client) }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
         .confirmationDialog("Remove \"\(order.title)\"?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("Remove reading order", role: .destructive) { store.remove(order) }
         } message: {
@@ -586,6 +600,10 @@ struct ReadingOrderSection: View {
                     Divider()
                     Button("Add a reading order…", systemImage: "plus") { addOrder() }
                     if order.isUserAdded {
+                        Button("Rename…", systemImage: "pencil") {
+                            newName = order.title
+                            renaming = true
+                        }
                         Button("Remove this reading order", systemImage: "trash", role: .destructive) { confirmRemove = true }
                     }
                 } label: {
