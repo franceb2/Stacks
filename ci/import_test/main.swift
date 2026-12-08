@@ -93,7 +93,10 @@ if let x = run("volumes.html") {
     let labels = e.map { "\($0.series)|v\($0.volume.map(String.init) ?? "-")|#\($0.number ?? "-")|\($0.kind)" }
     print("  kept: \(labels)")
     print("  labels: \(e.map(\.label))")
-    check(e.count == 6, "one entry per volume row plus single issues (got \(e.count))")
+    check(e.count == 6, "one entry per volume row plus single issues (gray Ultimate War left out) (got \(e.count))")
+    check(!x.candidates.contains { $0.series.lowercased().hasPrefix("optional") },
+          "an (Optional: …#28–46) note isn't read as issues")
+    check(x.candidates.contains { $0.series == "Ultimate War" && $0.number == "1" }, "the row's real issue still counts")
     check(labels.contains("Invincible|v-|#14|spinoff"), "a Vol. label next to a single issue stays that issue")
     check(labels.first == "Ultimate Spider-Man|v1|#-|volume", "Vol. 1 is a single volume entry")
     check(labels.contains("Ultimate Spider-Man|v9|#-|volume"), "Vol. 9 (Ultimate Six) belongs to the main run")

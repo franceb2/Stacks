@@ -81,6 +81,7 @@ enum OrderExtractor {
 
         var roles: [String: Int] = [:]     // column roles from a header row
         var rolesTable: Int?
+        var skipColumns: Set<Int> = []      // Notes and similar columns from a header row
 
         func startSection(_ name: String) {
             finishSection()
@@ -109,7 +110,9 @@ enum OrderExtractor {
             if let word = skipStarts.first(where: { lower.hasPrefix($0) }) {
                 let rest = series.dropFirst(word.count).drop { !$0.isLetter && !$0.isNumber }
                 let titled = rest.first.map { $0.isUppercase || $0.isNumber } ?? false
-                if !titled || word.hasPrefix("note") { return }
+                // "Optional", "Note", "See", "Skip" and the like are always notes.
+                let canStartTitle = ["after ", "before ", "between", "during", "post", "set ", "then ", "read "].contains(word)
+                if !titled || !canStartTitle { return }
             }
 
             let numberKey = number.flatMap { TitleKey.number($0) }.map { String($0) } ?? "-"
@@ -178,7 +181,7 @@ enum OrderExtractor {
             let joined = cells.map(\.text).filter { !$0.isEmpty }.joined(separator: " ")
             if joined.isEmpty { continue }
 
-            if row.table != rolesTable { roles = [:]; rolesTable = row.table }
+            if row.table != rolesTable { roles = [:]; skipColumns = []; rolesTable = row.table }
 
             // Header row: remember which column is which.
             let headerHits = cells.enumerated().compactMap { i, c -> (String, Int)? in
@@ -198,7 +201,11 @@ enum OrderExtractor {
                     if let existing = r[role], role != "issue" || rank(existing) >= rank(i) { continue }
                     r[role] = i
                 }
-                if r["title"] != nil || r["issue"] != nil { roles = r; continue }
+                if r["title"] != nil || r["issue"] != nil {
+                    roles = r
+                    skipColumns = Set(headerHits.filter { $0.0 == "skip" }.map(\.1))
+                    continue
+                }
             }
 
             // Headings start a new section.
@@ -221,10 +228,15 @@ enum OrderExtractor {
                 continue
             }
 
+            // From here on, leave out the Notes column: "(Optional: …during #28–46)" isn't an issue.
+            let kept = skipColumns.isEmpty ? cells
+                : cells.enumerated().filter { !skipColumns.contains($0.offset) }.map(\.element)
+            let keptText = kept.map(\.text).filter { !$0.isEmpty }.joined(separator: " ")
+
             // 1b. A collected volume: "Vol. 1: Power and Responsibility" | "Ultimate Spider-Man #1–7".
             //     One entry for the whole volume, matched to that volume in your library.
-            if let volCell = cells.first(where: { volumeTitle($0.text) != nil }), let vol = volumeTitle(volCell.text),
-               let issueCell = cells.first(where: { $0.text != volCell.text && firstItem(in: $0.text) != nil }),
+            if let volCell = kept.first(where: { volumeTitle($0.text) != nil }), let vol = volumeTitle(volCell.text),
+               let issueCell = kept.first(where: { $0.text != volCell.text && firstItem(in: $0.text) != nil }),
                let item = firstItem(in: issueCell.text),
                // Only when the row covers several issues ("#1–7"). "Vol. 1: Family Matters | Invincible #1" is
                // just issue #1 with its trade's name as a label.
@@ -240,7 +252,7 @@ enum OrderExtractor {
 
             // 2. "Title #N" inside each cell, keeping each cell's color.
             var found = false
-            for cell in cells where !cell.text.isEmpty {
+            for cell in kept where !cell.text.isEmpty {
                 for line in cell.text.components(separatedBy: "\n") {
                     if addMatches(in: line, color: cell.color) { found = true }
                 }
@@ -248,22 +260,22 @@ enum OrderExtractor {
             if found { continue }
 
             // 3. The whole row together ("Spawn" | "#5").
-            if cells.count > 1, addMatches(in: joined, color: cells.first(where: { $0.color != nil })?.color) { continue }
+            if kept.count > 1, addMatches(in: keptText, color: kept.first(where: { $0.color != nil })?.color) { continue }
 
             // 4. A title cell next to a number cell ("Spawn" | "5").
-            if cells.count > 1, let titleIndex = cells.firstIndex(where: { isTitleCell($0.text) }) {
-                let after = cells[(titleIndex + 1)...].compactMap { isNumberCell($0.text, allowYears: false) }.first
-                let before = cells[..<titleIndex].compactMap { isNumberCell($0.text, allowYears: false) }.last
+            if kept.count > 1, let titleIndex = kept.firstIndex(where: { isTitleCell($0.text) }) {
+                let after = kept[(titleIndex + 1)...].compactMap { isNumberCell($0.text, allowYears: false) }.first
+                let before = kept[..<titleIndex].compactMap { isNumberCell($0.text, allowYears: false) }.last
                 if let range = after ?? before {
-                    let color = cells[titleIndex].color ?? cells.first(where: { $0.color != nil })?.color
-                    for n in range { add(series: cells[titleIndex].text, number: n, rest: "", color: color) }
+                    let color = kept[titleIndex].color ?? kept.first(where: { $0.color != nil })?.color
+                    for n in range { add(series: kept[titleIndex].text, number: n, rest: "", color: color) }
                     continue
                 }
             }
 
             // 5. One-shots ("Spawn/Batman (One-Shot)").
             var oneShot = false
-            for cell in cells {
+            for cell in kept {
                 for line in cell.text.components(separatedBy: "\n") {
                     let t = normalize(line)
                     if let r = t.range(of: #"\(\s*one[- ]?shot\s*\)"#, options: [.regularExpression, .caseInsensitive]),
@@ -277,7 +289,7 @@ enum OrderExtractor {
 
             // 6. A title with no number (kept only if it's in your library).
             let titleCell = roles["title"].flatMap { $0 < cells.count ? cells[$0] : nil }
-                ?? cells.first(where: { isTitleCell($0.text) })
+                ?? kept.first(where: { isTitleCell($0.text) })
             if let titleCell, !titleCell.text.contains("\n") {
                 let t = stripListMarker(normalize(titleCell.text))
                 if t.count <= 80, !t.hasSuffix(":"), isTitleCell(t) {
@@ -331,7 +343,8 @@ enum OrderExtractor {
     private static func normalize(_ text: String) -> String {
         var t = text.replacingOccurrences(of: "\u{00A0}", with: " ")
             .replacingOccurrences(of: "＃", with: "#")
-        t = t.replacingOccurrences(of: #"\((?i:note|notes)\b[^)]*\)"#, with: " ", options: .regularExpression)
+        t = t.replacingOccurrences(of: #"\((?i:note|notes|optional|read|see|skip|tip|also|nb)\b[^)]*\)"#, with: " ",
+                                   options: .regularExpression)
         let ns = t as NSString
         t = issueWords.stringByReplacingMatches(in: t, range: NSRange(location: 0, length: ns.length), withTemplate: "#")
         return t
