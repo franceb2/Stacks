@@ -9,10 +9,17 @@ struct HomeView: View {
     @State private var onDeck: [Series] = []
     @ObservedObject private var favorites = Favorites.shared
 
-    private var yourSeries: [Series] {
-        let started = Array(onDeck.dropFirst())
-        let ids = Set(onDeck.map(\.id))
-        return started + favorites.series.filter { !ids.contains($0.id) }
+    /// Your starred series. Ones you're partway through come first, most recent first.
+    private var favoriteSeries: [Series] {
+        let order = Dictionary(uniqueKeysWithValues: onDeck.enumerated().map { ($1.id, $0) })
+        return favorites.series.enumerated().sorted { a, b in
+            switch (order[a.element.id], order[b.element.id]) {
+            case let (x?, y?): return x < y
+            case (_?, nil): return true
+            case (nil, _?): return false
+            default: return a.offset < b.offset
+            }
+        }.map(\.element)
     }
     @State private var updated: [GroupedSeries] = []
     @State private var offline = false
@@ -35,11 +42,9 @@ struct HomeView: View {
                     heroCard(hero)
                 }
 
-                // Your series: everything you've started (newest first), then starred series you haven't started.
-                // The first started one is already the Continue reading card above.
-                if !yourSeries.isEmpty {
-                    carousel("Your series") {
-                        ForEach(yourSeries) { series in
+                if !favoriteSeries.isEmpty {
+                    carousel("Favorites") {
+                        ForEach(favoriteSeries) { series in
                             NavigationLink(value: SeriesRoute(id: series.id, name: series.name)) {
                                 SeriesCard(series: series, client: client).frame(width: 118)
                             }
@@ -47,10 +52,10 @@ struct HomeView: View {
                             .zoomSource("series-\(series.id)")
                         }
                     }
-                } else if loaded && favorites.loaded && onDeck.count <= 1 {
+                } else if loaded && favorites.loaded {
                     HStack(spacing: 10) {
                         Image(systemName: "star").foregroundStyle(Theme.primary)
-                        Text("Star a series to line it up here. Series you've started show up on their own.")
+                        Text("Star a series to add it to your Favorites here.")
                             .font(.footnote).foregroundStyle(Theme.muted)
                     }
                     .padding(.horizontal, 16)
