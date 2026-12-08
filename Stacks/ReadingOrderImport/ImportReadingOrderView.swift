@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 extension ReadingOrderBuilder {
@@ -93,11 +94,14 @@ struct ImportReadingOrderView: View {
                         .disabled(entries.isEmpty || title.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            .fileImporter(isPresented: $showPicker, allowedContentTypes: Self.fileTypes) { result in
-                switch result {
-                case .success(let url): loadFile(url)
-                case .failure(let err): error = err.localizedDescription
+            // UIKit's picker instead of SwiftUI's .fileImporter: inside this sheet, tapping a file in
+            // .fileImporter sometimes did nothing. asCopy hands us our own copy, so iCloud files work too.
+            .sheet(isPresented: $showPicker) {
+                FilePicker(types: Self.fileTypes) { url in
+                    showPicker = false
+                    if let url { loadFile(url) }
                 }
+                .ignoresSafeArea()
             }
             .task {
                 libraryKeys = Set(await ReadingOrderStore.shared.libraryIndex(client: client).keys)
@@ -364,4 +368,30 @@ struct ImportReadingOrderView: View {
 
 private extension String {
     var nilIfEmpty: String? { isEmpty ? nil : self }
+}
+
+/// The system file picker (Files app), copying the chosen file in.
+struct FilePicker: UIViewControllerRepresentable {
+    let types: [UTType]
+    let picked: (URL?) -> Void
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(picked: picked) }
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let picked: (URL?) -> Void
+        init(picked: @escaping (URL?) -> Void) { self.picked = picked }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            picked(urls.first)
+        }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { picked(nil) }
+    }
 }
