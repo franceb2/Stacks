@@ -104,7 +104,13 @@ enum OrderExtractor {
             series = series.trimmingCharacters(in: CharacterSet(charactersIn: " ,;:-–—|·•*").union(.whitespaces))
             guard series.count >= 1, series.count <= 90, series.contains(where: \.isLetter) else { return }
             let lower = series.lowercased()
-            if skipStarts.contains(where: { lower.hasPrefix($0) }) { return }
+            // Skip notes like "Before reading…" or "Read after #5", but keep titles that start with the same
+            // word, like "Before Watchmen: Minutemen" (the next word is capitalized in a title).
+            if let word = skipStarts.first(where: { lower.hasPrefix($0) }) {
+                let rest = series.dropFirst(word.count).drop { !$0.isLetter && !$0.isNumber }
+                let titled = rest.first.map { $0.isUppercase || $0.isNumber } ?? false
+                if !titled || word.hasPrefix("note") { return }
+            }
 
             let numberKey = number.flatMap { TitleKey.number($0) }.map { String($0) } ?? "-"
             let key = "\(TitleKey.make(series))|\(year ?? 0)|\(volume ?? 0)|\(numberKey)"
