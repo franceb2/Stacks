@@ -85,6 +85,31 @@ struct Chapter: Codable, Identifiable, Hashable {
     let isSpecial: Bool
     let volumeId: Int
     let sortOrder: Double?
+    /// When you last read a page of it (Kavita fills this in on series pages).
+    var lastReadingProgressUtc: String? = nil
+    var lastReadingProgress: String? = nil
+
+    var lastReadDate: Date? {
+        guard let raw = lastReadingProgressUtc ?? lastReadingProgress, !raw.hasPrefix("0001") else { return nil }
+        return Chapter.parseDate(raw)
+    }
+
+    static func parseDate(_ raw: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: raw) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        if let d = f.date(from: raw) { return d }
+        // Kavita sometimes leaves off the time zone; those are UTC.
+        let g = DateFormatter()
+        g.locale = Locale(identifier: "en_US_POSIX")
+        g.timeZone = TimeZone(identifier: "UTC")
+        for format in ["yyyy-MM-dd'T'HH:mm:ss.SSSSSSS", "yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss"] {
+            g.dateFormat = format
+            if let d = g.date(from: raw) { return d }
+        }
+        return nil
+    }
 
     var isRead: Bool { pages > 0 && pagesRead >= pages }
     var isStarted: Bool { pagesRead > 0 && !isRead }

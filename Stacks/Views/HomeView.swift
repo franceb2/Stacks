@@ -179,7 +179,7 @@ struct HomeView: View {
         }
         updated = (try? await upd) ?? updated
         if let hero = onDeck.first {
-            heroChapter = try? await client.continuePoint(seriesId: hero.id)
+            heroChapter = try? await client.resumePoint(seriesId: hero.id)
         } else {
             heroChapter = nil
         }

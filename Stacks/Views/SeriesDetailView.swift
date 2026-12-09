@@ -597,7 +597,7 @@ struct SeriesDetailView: View {
             async let s = client.series(id: route.id)
             async let d = client.seriesDetail(id: route.id)
             async let m = client.metadata(seriesId: route.id)
-            async let c = client.continuePoint(seriesId: route.id)
+            async let c = client.resumePoint(seriesId: route.id)
             series = try await s
             detail = try await d
             for c in detail?.allChapters ?? [] where downloads.items[c.id] != nil {

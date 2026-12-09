@@ -120,6 +120,29 @@ struct KavitaClient {
         try await send("GET", "/api/Reader/continue-point", query: ["seriesId": "\(seriesId)"])
     }
 
+    /// Where to pick up: the issue you read most recently if you're partway through it, or the next
+    /// unread issue after it. Kavita's own continue point is the first unread issue, which sends you
+    /// back to #1 when you jumped ahead (say, following a reading order).
+    func resumePoint(seriesId: Int) async throws -> Chapter {
+        let kavita = try? await continuePoint(seriesId: seriesId)
+        guard let detail = try? await seriesDetail(id: seriesId) else {
+            if let kavita { return kavita }
+            throw URLError(.cannotLoadFromNetwork)
+        }
+        let all = detail.allChapters
+        let latest = all.enumerated()
+            .compactMap { i, c in c.pagesRead > 0 ? c.lastReadDate.map { (i, c, $0) } : nil }
+            .max { $0.2 < $1.2 }
+        if let latest {
+            let chapter = latest.1
+            if !chapter.isRead { return chapter }
+            if let next = all[(latest.0 + 1)...].first(where: { !$0.isRead }) { return next }
+        }
+        if let kavita { return kavita }
+        if let first = all.first(where: { !$0.isRead }) ?? all.first { return first }
+        throw URLError(.cannotLoadFromNetwork)
+    }
+
     // MARK: Reading
 
     /// `extractPdf` makes Kavita treat PDFs as page images, so they read like comics.

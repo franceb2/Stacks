@@ -75,7 +75,7 @@ final class OfflineLibrary: ObservableObject {
                         _ = try? await client.series(id: id)
                         let detail = try? await client.seriesDetail(id: id)
                         _ = try? await client.metadata(seriesId: id)
-                        _ = try? await client.continuePoint(seriesId: id)
+                        _ = try? await client.resumePoint(seriesId: id)
                         guard wifi else { return }
                         await ImageCache.shared.warm(client.seriesCoverURL(id))
                         // Issue and volume covers, so series pages look complete offline.
